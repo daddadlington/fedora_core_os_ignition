@@ -1,0 +1,35 @@
+{
+  "ignition": {
+    "config": {
+      "merge": [
+        {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/6xUXVPqSBB951dkU1q1W2XIB8Zd3eIhJMiNIHBBRSM+DJkmGZ3MpGYmxLjlf98KqGSv5X3Yum/06Z7uzjmH/qelaTpJGFGEM/1Mq2NN0zcg5A7QO+3jtqW3NO31qK7NkZQl3lcWEoTUz7T7bai9wdtUIniRN3NbtEwBqH7UhGSBuf4BPOxzOkMZ1EuIAmMKEhPWeLnbhQv8Dcm0rjo4OSjafVpKPK3uTjOajaODedmTQfV4ffe9LGQ4jUeRcNPJi+30/wywcAa+d67GuJqgqe9e93v+OuCRPUrtp86wfZqM12Hwl+dc0yKBcH4uJ5IOLyCzm1tImXqFSrkgL4CHUH36YilTA7Djuvap5nme53fGL8i3aRSE9viq79ZY2ONqZvYCfneN4rD85p34i+lQDJ9zRXru5sLPLp7w7SkOJt8nWoONPWtvv15b79FOL6m4QAnsBVsTCl8IxjcgSkFUXa1EAf+hWm0pNkHFZq0XCNnG5lZMg/E3VzQexJwpYEp+DP7As1yAfHfXD0bghYi3gmOk0NnRoeNuJxw6ljcaHXaC373R6I9DxxpPpt58vggOO94utyfitbFExnHdzXFPWj8k/8dXvxAWI0XMmLM1SdrYdF2jyDFSII2SMMzLtuIZ/dUk/L1CEk6OjxadmzIanFvR7Rj7bGzF2bkVLbAbBlYSsh6NM7qJBvQxTPhwYSs7HsxSPLh5GTVyI4bzVTbbYNvGfjZL4fYymc57q9C/uMKLYxKeW8O4M0tjNlvjAVXR3DsN/bC8fOTlpR8OV4ObIurM+K1j5yt2Y0Xb997z5aM3/KkCx471lT8rqSBrHhRG1Bf+bNCp318zoh6WLAAZC5LX56s7QhUIjSHGtRzFTygBbUOQJvLM4FIJgCVbIKZkl4EquXgyOKOEQVshkYBaMm+tQHyV9DnD2ys5RSrtPxOpZPc3c4OEScnKrIcahEmFKAW8ZEt2PwexITE8LNlVlUOXM5ApV0s2gwyR3az+M1HdCuSS9Z8hniskVNcspDBXhJn7tbW3xpphoDynlUHJBuqAUl4ahKFY1UC9Q6PTlMtGN8WLONV+tm+4ix52JAHuVd2soIoY9Yn/oKFpb2BoRQF//t+8n+23AUY9rS13fOifjdB6bf0bAAD//z7OuWeIBgAA"
+        }
+      ]
+    },
+    "version": "3.4.0"
+  },
+  "storage": {
+    "files": [
+      {
+        "overwrite": true,
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,server69"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/NetworkManager/system-connections/enp4s0.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/zzMUaqDMBCF4fdZy72pKSIWyUrEh6lzigEzCcm00N0XLJX/6cDhm9esitVi1oWiBGjpW0f2LgiwDVVhFNVQH7ziXznh96E5lle/UIJtWUJiffJOLFLRmg++c50bbs6P/nLt/85Joi14dzSN7mj6YsOJSWx83yH0CQAA//+YLZtUoAAAAA=="
+        },
+        "mode": 384
+      }
+    ]
+  }
+}

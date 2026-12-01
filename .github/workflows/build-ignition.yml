@@ -28,7 +28,7 @@ jobs:
           for common_bu in common/*.bu; do
             common_ign="${common_bu%.bu}.ign"
             echo "Compiling shared $common_bu -> $common_ign"
-            docker run --rm -i \
+            docker run --rm \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
@@ -47,7 +47,7 @@ jobs:
             ign_file="$host_dir/config.ign"
 
             echo "Compiling $bu_file -> $ign_file"
-            docker run --rm -i \
+            docker run --rm \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \

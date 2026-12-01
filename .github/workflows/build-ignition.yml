@@ -20,22 +20,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Compile and validate Butane configs
-        env:
-          RUDDLESDIN_HASH: ${{ secrets.RUDDLESDIN_HASH }}
         run: |
           set -euo pipefail
           shopt -s nullglob
-
-          if [ -z "${RUDDLESDIN_HASH:-}" ]; then
-            echo "ERROR: RUDDLESDIN_HASH secret is missing or empty."
-            exit 1
-          fi
 
           # 1. Compile common/*.bu first so merged .ign files exist
           for common_bu in common/*.bu; do
             common_ign="${common_bu%.bu}.ign"
             echo "Compiling shared $common_bu -> $common_ign"
-            envsubst '${RUDDLESDIN_HASH}' < "$common_bu" | docker run --rm -i \
+            docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
@@ -54,7 +47,7 @@ jobs:
             ign_file="$host_dir/config.ign"
 
             echo "Compiling $bu_file -> $ign_file"
-            envsubst '${RUDDLESDIN_HASH}' < "$bu_file" | docker run --rm -i \
+            docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \

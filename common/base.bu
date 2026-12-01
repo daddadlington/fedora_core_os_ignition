@@ -48,7 +48,6 @@ systemd:
 passwd:
   users:
     - name: ruddlesdin
-      password_hash: "${RUDDLESDIN_HASH}"
       groups:
         - wheel
         - sudo

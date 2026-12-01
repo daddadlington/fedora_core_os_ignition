@@ -26,6 +26,11 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
 
+          if [ -z "${RUDDLESDIN_HASH:-}" ]; then
+            echo "ERROR: RUDDLESDIN_HASH secret is missing or empty."
+            exit 1
+          fi
+
           # 1. Compile common/*.bu first so merged .ign files exist
           for common_bu in common/*.bu; do
             common_ign="${common_bu%.bu}.ign"

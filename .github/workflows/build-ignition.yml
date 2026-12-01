@@ -28,11 +28,11 @@ jobs:
           for common_bu in common/*.bu; do
             common_ign="${common_bu%.bu}.ign"
             echo "Compiling shared $common_bu -> $common_ign"
-            docker run --rm \
+            docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
-              --pretty --strict --files-dir /work -o "$common_ign"
+              --pretty --strict --files-dir /work -o "$common_ign" < "$common_bu"
           done
 
           # 2. Compile and validate each host config
@@ -47,11 +47,11 @@ jobs:
             ign_file="$host_dir/config.ign"
 
             echo "Compiling $bu_file -> $ign_file"
-            docker run --rm \
+            docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
-              --pretty --strict --files-dir /work -o "$ign_file"
+              --pretty --strict --files-dir /work -o "$ign_file" < "$bu_file"
 
             echo "Validating $ign_file"
             docker run --rm -i \

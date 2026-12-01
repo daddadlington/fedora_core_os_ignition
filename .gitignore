@@ -1,0 +1,16 @@
+# Compiled Ignition artifacts (remove this line if you prefer tracking .ign files in Git)
+*.ign
+
+# Local Zed binaries (keep .zed/settings.json, .zed/tasks.json, and .zed/butane-schema.json tracked)
+.zed/bin/
+
+# Local secrets and environment files
+.env
+.env.*
+secrets/
+*.key
+*.pem
+
+# OS & editor junk
+.DS_Store
+Thumbs.db

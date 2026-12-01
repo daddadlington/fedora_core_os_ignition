@@ -1,0 +1,11 @@
+variant: fcos
+version: 1.5.0
+
+passwd:
+  users:
+    - name: ruddlesdin
+      groups:
+        - wheel
+        - sudo
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBotR/BDoYUacIwHA6CWPKrKxptiB5vJCmJkdX9dDOQO ruddlesdin

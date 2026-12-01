@@ -1,0 +1,76 @@
+name: Build and Validate Ignition
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "hosts/**/config.ign"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ignition:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and validate Butane configs
+        env:
+          RUDDLESDIN_HASH: ${{ secrets.RUDDLESDIN_HASH }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          # 1. Compile common/*.bu first so merged .ign files exist
+          for common_bu in common/*.bu; do
+            common_ign="${common_bu%.bu}.ign"
+            echo "Compiling shared $common_bu -> $common_ign"
+            envsubst '${RUDDLESDIN_HASH}' < "$common_bu" | docker run --rm -i \
+              -v "$GITHUB_WORKSPACE:/work" \
+              --workdir /work \
+              quay.io/coreos/butane:release \
+              --pretty --strict --files-dir /work -o "$common_ign"
+          done
+
+          # 2. Compile and validate each host config
+          configs=(hosts/*/config.bu)
+          if [ "${#configs[@]}" -eq 0 ]; then
+            echo "No hosts/*/config.bu files found."
+            exit 1
+          fi
+
+          for bu_file in "${configs[@]}"; do
+            host_dir="$(dirname "$bu_file")"
+            ign_file="$host_dir/config.ign"
+
+            echo "Compiling $bu_file -> $ign_file"
+            envsubst '${RUDDLESDIN_HASH}' < "$bu_file" | docker run --rm -i \
+              -v "$GITHUB_WORKSPACE:/work" \
+              --workdir /work \
+              quay.io/coreos/butane:release \
+              --pretty --strict --files-dir /work -o "$ign_file"
+
+            echo "Validating $ign_file"
+            docker run --rm -i \
+              quay.io/coreos/ignition-validate:release \
+              - < "$ign_file"
+          done
+
+      - name: Commit updated Ignition files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -f "hosts/**/config.ign"
+
+          if git diff --staged --quiet; then
+            echo "No Ignition changes to commit."
+          else
+            git commit -m "chore(ignition): rebuild compiled .ign files"
+            git push
+          fi

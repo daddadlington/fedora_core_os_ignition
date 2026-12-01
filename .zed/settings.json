@@ -1,0 +1,30 @@
+{
+  "file_types": {
+    "YAML": ["yaml", "yml", "bu"],
+    "Dotenv": [".env", ".env.*"]
+  },
+  "languages": {
+    "YAML": {
+      "tab_size": 2,
+      "hard_tabs": false,
+      "format_on_save": "on",
+      "remove_trailing_whitespace_on_save": true,
+      "ensure_final_newline_on_save": true
+    }
+  },
+  "lsp": {
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "format": {
+            "enable": true
+          },
+          "validate": true,
+          "schemas": {
+            "./.zed/butane-schema.json": ["*.bu", "**/*.bu"]
+          }
+        }
+      }
+    }
+  }
+}

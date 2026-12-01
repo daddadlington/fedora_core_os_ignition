@@ -1,0 +1,56 @@
+variant: fcos
+version: 1.5.0
+
+storage:
+  files:
+    # Passwordless sudo for wheel group
+    - path: /etc/sudoers.d/wheel-nopasswd
+      mode: 256 #0440
+      overwrite: true
+      contents:
+        inline: "%wheel ALL=(ALL) NOPASSWD: ALL"
+
+    # Maintenance window for auto-reboots (Sun 02:00-04:00 UTC)
+    - path: /etc/zincati/config.d/55-updates-window.toml
+      mode: 420 #0644
+      overwrite: true
+      contents:
+        inline: |
+          [updates]
+          strategy = "periodic"
+
+          [[updates.periodic.window]]
+          days = [ "Sun" ]
+          start_time = "02:00"
+          length_minutes = 120
+
+systemd:
+  units:
+    # Oneshot service to install nano via rpm-ostree on first boot
+    - name: install-nano.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer nano package via rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        ConditionPathExists=!/var/lib/nano-installed
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive nano
+        ExecStartPost=/usr/bin/touch /var/lib/nano-installed
+
+        [Install]
+        WantedBy=multi-user.target
+
+passwd:
+  users:
+    - name: ruddlesdin
+      password_hash: "${RUDDLESDIN_HASH}"
+      groups:
+        - wheel
+        - sudo
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBotR/BDoYUacIwHA6CWPKrKxptiB5vJCmJkdX9dDOQO ruddlesdin

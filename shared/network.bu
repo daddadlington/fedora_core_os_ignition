@@ -1,0 +1,23 @@
+variant: fcos
+version: 1.5.0
+
+storage:
+  files:
+    # Network Connection
+    - path: /etc/NetworkManager/system-connections/enp4s0.nmconnection
+      mode: 384 #0600
+      overwrite: true
+      contents:
+        inline: |
+          [connection]
+          id=enp4s0
+          type=ethernet
+          interface-name=enp4s0
+
+          [ipv4]
+          method=manual
+          address1=10.0.69.181/24,10.0.69.1
+          dns=1.1.1.1;8.8.8.8;
+
+          [ipv6]
+          method=disabled

@@ -1,0 +1,64 @@
+variant: fcos
+version: 1.5.0
+
+storage:
+  files:
+    # Add the official Tailscale YUM/DNF repository
+    - path: /etc/yum.repos.d/tailscale.repo
+      mode: 420 #0644
+      contents:
+        inline: |
+          [tailscale-stable]
+          name=Tailscale stable
+          baseurl=https://tailscale.com
+          enabled=1
+          type=rpm
+          repo_gpgcheck=1
+          gpgcheck=1
+          gpgkey=https://tailscale.com
+
+    # Store your Tailscale auth key securely
+    - path: /etc/tailscale/authkey
+      mode: 384 #0600
+      contents:
+        inline: tskey-auth-YOUR_KEY_HERE
+
+systemd:
+  units:
+    # 1. Layer Tailscale via rpm-ostree and reboot once
+    - name: install-tailscale.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Install Tailscale via rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        ConditionPathExists=!/usr/bin/tailscale
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive tailscale
+        ExecStartPost=/usr/bin/systemctl enable --now tailscaled.service
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # 2. Authenticate node once tailscaled is running
+    - name: tailscale-up.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Connect to Tailscale
+        After=tailscaled.service install-tailscale.service
+        Requires=tailscaled.service
+        ConditionPathExists=/etc/tailscale/authkey
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/tailscale up --authkey=file:/etc/tailscale/authkey --ssh
+        ExecStartPost=/usr/bin/rm -f /etc/tailscale/authkey
+
+        [Install]
+        WantedBy=multi-user.target

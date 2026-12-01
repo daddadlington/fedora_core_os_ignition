@@ -1,0 +1,23 @@
+variant: fcos
+version: 1.5.0
+
+systemd:
+  units:
+    # Oneshot service to install nano via rpm-ostree on first boot
+    - name: install-nano.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Layer nano package via rpm-ostree
+        Wants=network-online.target
+        After=network-online.target
+        ConditionPathExists=!/var/lib/nano-installed
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive nano
+        ExecStartPost=/usr/bin/touch /var/lib/nano-installed
+
+        [Install]
+        WantedBy=multi-user.target

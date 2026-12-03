@@ -20,19 +20,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Compile and validate Butane configs
+        env:
+          USER_PASSWORD_HASH: ${{ secrets.USER_PASSWORD_HASH }}
+          SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+          SDB_UUID: ${{ secrets.SDB_UUID }}
+          IONOS_API_TOKEN: ${{ secrets.IONOS_API_TOKEN }}
+          TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
         run: |
           set -euo pipefail
           shopt -s nullglob
+
+          VARS='$USER_PASSWORD_HASH $SSH_PUBLIC_KEY $SDB_UUID $IONOS_API_TOKEN $TAILSCALE_AUTH_KEY'
 
           # 1. Compile common/*.bu first so merged .ign files exist
           for common_bu in common/*.bu; do
             common_ign="${common_bu%.bu}.ign"
             echo "Compiling shared $common_bu -> $common_ign"
-            docker run --rm -i \
+            envsubst "$VARS" < "$common_bu" | docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
-              --pretty --strict --files-dir /work -o "$common_ign" < "$common_bu"
+              --pretty --strict --files-dir /work -o "$common_ign"
           done
 
           # 2. Compile and validate each host config
@@ -47,11 +55,11 @@ jobs:
             ign_file="$host_dir/config.ign"
 
             echo "Compiling $bu_file -> $ign_file"
-            docker run --rm -i \
+            envsubst "$VARS" < "$bu_file" | docker run --rm -i \
               -v "$GITHUB_WORKSPACE:/work" \
               --workdir /work \
               quay.io/coreos/butane:release \
-              --pretty --strict --files-dir /work -o "$ign_file" < "$bu_file"
+              --pretty --strict --files-dir /work -o "$ign_file"
 
             echo "Validating $ign_file"
             docker run --rm -i \
@@ -62,7 +70,7 @@ jobs:
       - name: Commit updated Ignition files
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@://github.com"
 
           git add -f "hosts/**/config.ign"
 

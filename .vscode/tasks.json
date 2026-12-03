@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Butane: Transpile All (.bu -> .ign)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/transpile.ps1",
+        "-TargetFile",
+        "ALL",
+        "-WorkspaceRoot",
+        "${workspaceFolder}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Butane: Transpile Current File",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/.vscode/transpile.ps1",
+        "-TargetFile",
+        "${file}",
+        "-WorkspaceRoot",
+        "${workspaceFolder}"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
+

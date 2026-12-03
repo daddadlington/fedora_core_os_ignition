@@ -5,7 +5,7 @@ storage:
   files:
     # Passwordless sudo for wheel group
     - path: /etc/sudoers.d/wheel-nopasswd
-      mode: 256 #0440
+      mode: 288 #0440
       overwrite: true
       contents:
         inline: "%wheel ALL=(ALL) NOPASSWD: ALL"
@@ -24,23 +24,97 @@ storage:
           start_time = "02:00"
           length_minutes = 120
 
+    # Enable local-only SSH password auth so cockpit/ws can authenticate
+    - path: /etc/ssh/sshd_config.d/02-enable-passwords.conf
+      mode: 420 #0644
+      contents:
+        inline: |
+          Match Address 127.0.0.1,::1
+              PasswordAuthentication yes
+
 systemd:
   units:
-    # Oneshot service to install nano via rpm-ostree on first boot
-    - name: install-nano.service
+    # 1. Layer nano, Cockpit bridges, and Tailscale in a single transaction + reboot
+    - name: rpm-ostree-install-base.service
       enabled: true
       contents: |
         [Unit]
-        Description=Layer nano package via rpm-ostree
+        Description=Layer base packages (nano, Cockpit, Tailscale) via rpm-ostree
         Wants=network-online.target
         After=network-online.target
-        ConditionPathExists=!/var/lib/nano-installed
+        Before=zincati.service
+        ConditionPathExists=!/var/lib/%N.stamp
 
         [Service]
         Type=oneshot
         RemainAfterExit=yes
-        ExecStart=/usr/bin/rpm-ostree install --apply-live --allow-inactive nano
-        ExecStartPost=/usr/bin/touch /var/lib/nano-installed
+        ExecStart=/usr/bin/rpm-ostree install -y --allow-inactive nano cockpit-system cockpit-ostree cockpit-podman tailscale
+        ExecStart=/bin/touch /var/lib/%N.stamp
+        ExecStart=/bin/systemctl --no-block reboot
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # 2. Enable Podman socket and Tailscale daemon
+    - name: podman.socket
+      enabled: true
+
+    - name: tailscaled.service
+      enabled: true
+
+    # 3. Authenticate Tailscale automatically after reboot
+    - name: tailscale-up.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Authenticate Tailscale automatically
+        Wants=network-online.target tailscaled.service
+        After=network-online.target tailscaled.service rpm-ostree-install-base.service
+        ConditionPathExists=/var/lib/rpm-ostree-install-base.service.stamp
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/tailscale up --auth-key=${TAILSCALE_AUTH_KEY} --hostname=%H
+        ExecStart=/bin/touch /var/lib/%N.stamp
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # 4. Install Cockpit web container once after the rpm-ostree reboot
+    - name: cockpit-ws-install.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Install Cockpit Web Service container
+        Wants=network-online.target
+        After=network-online.target rpm-ostree-install-base.service
+        ConditionPathExists=/var/lib/rpm-ostree-install-base.service.stamp
+        ConditionPathExists=!/etc/systemd/system/cockpit.service
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/bin/podman container runlabel INSTALL quay.io/cockpit/ws
+        ExecStart=/bin/systemctl enable --now cockpit.service
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # 5. Allow containers to connect to host ports (needed for Caddy -> Cockpit)
+    - name: selinux-container-connect.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Allow containers to connect to host ports
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/sbin/setsebool -P container_connect_any 1
+        ExecStart=/bin/touch /var/lib/%N.stamp
 
         [Install]
         WantedBy=multi-user.target
@@ -48,8 +122,9 @@ systemd:
 passwd:
   users:
     - name: ruddlesdin
+      password_hash: "${USER_PASSWORD_HASH}"
       groups:
         - wheel
         - sudo
       ssh_authorized_keys:
-        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBotR/BDoYUacIwHA6CWPKrKxptiB5vJCmJkdX9dDOQO ruddlesdin
+        - "${SSH_PUBLIC_KEY}"

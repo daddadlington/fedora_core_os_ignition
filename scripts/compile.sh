@@ -4,6 +4,14 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# 1. Load .env from project root if present
+if [ -f ".env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source ".env"
+  set +a
+fi
+
 # Prefer podman if available, otherwise fall back to docker
 if command -v podman >/dev/null 2>&1; then
   ENGINE="podman"
@@ -14,7 +22,22 @@ else
   exit 1
 fi
 
+VARS='$USER_PASSWORD_HASH $SSH_PUBLIC_KEY $SDB_UUID $IONOS_API_TOKEN $TAILSCALE_AUTH_KEY'
+
 shopt -s nullglob
+
+# 2. Compile common/*.bu first so merged .ign files exist
+for common_bu in common/*.bu; do
+  common_ign="${common_bu%.bu}.ign"
+  echo "Compiling shared $common_bu -> $common_ign"
+  envsubst "$VARS" < "$common_bu" | "$ENGINE" run --rm -i \
+    -v "$REPO_ROOT:/work:z" \
+    --workdir /work \
+    quay.io/coreos/butane:release \
+    --pretty --strict --files-dir /work -o "$common_ign"
+done
+
+# 3. Compile and validate each host config
 configs=(hosts/*/config.bu)
 
 if [ "${#configs[@]}" -eq 0 ]; then
@@ -27,11 +50,11 @@ for bu_file in "${configs[@]}"; do
   ign_file="$host_dir/config.ign"
 
   echo "Compiling $bu_file -> $ign_file"
-  "$ENGINE" run --rm -i \
+  envsubst "$VARS" < "$bu_file" | "$ENGINE" run --rm -i \
     -v "$REPO_ROOT:/work:z" \
     --workdir /work \
     quay.io/coreos/butane:release \
-    --pretty --strict "$bu_file" -o "$ign_file"
+    --pretty --strict --files-dir /work -o "$ign_file"
 
   echo "Validating $ign_file"
   "$ENGINE" run --rm -i \

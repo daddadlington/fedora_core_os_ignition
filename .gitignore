@@ -1,5 +1,5 @@
-# Local Zed binaries (keep .zed/settings.json, .zed/tasks.json, and .zed/butane-schema.json tracked)
-.zed/bin/
+# Local vscode binaries (keep .vscode/settings.json, .vscode/tasks.json, and .vscode/butane-schema.json tracked)
+.vscode/bin/
 
 # Local secrets and environment files
 .env
@@ -11,3 +11,5 @@ secrets/
 # OS & editor junk
 .DS_Store
 Thumbs.db
+
+common/*.ign

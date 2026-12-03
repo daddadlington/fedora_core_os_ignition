@@ -6,8 +6,22 @@ ignition:
   config:
     merge:
       - local: common/base.ign
-        
+
 storage:
+  directories:
+    - path: /var/srv/jellyfin/config
+    - path: /var/srv/jellyfin/cache
+    - path: /var/srv/caddy/config
+    - path: /var/srv/caddy/data
+    - path: /var/srv/www/myapp/public
+
+  filesystems:
+    - path: /var/mnt/data
+      device: /dev/disk/by-uuid/${SDB_UUID}
+      wipe_filesystem: false
+      format: vfat
+      with_mount_unit: true
+
   files:
     # Hostname
     - path: /etc/hostname
@@ -34,3 +48,182 @@ storage:
 
           [ipv6]
           method=disabled
+
+    # Cockpit reverse-proxy origins (ensure cockpit. prefix is present on both URLs)
+    - path: /etc/cockpit/cockpit.conf
+      mode: 420 #0644
+      overwrite: true
+      contents:
+        inline: |
+          [WebService]
+          Origins = https://cockpit.ruddlesdin.com wss://cockpit.ruddlesdin.com
+          ProtocolHeader = X-Forwarded-Proto
+          AllowUnencrypted = true
+
+    # IONOS DNS API token for Caddy wildcard SSL
+    - path: /var/srv/caddy/caddy.env
+      mode: 384 #0600
+      contents:
+        inline: |
+          IONOS_API_TOKEN=${IONOS_API_TOKEN}
+
+    # Build script for custom FrankenPHP (PHP 8.5) + IONOS DNS image
+    - path: /var/srv/caddy/build-frankenphp.sh
+      mode: 493 #0755
+      contents:
+        inline: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          GH="github.com"
+          cat <<EOF > /var/srv/caddy/Containerfile
+          FROM docker.io/dunglas/frankenphp:builder-php8.5 AS builder
+
+          COPY --from=docker.io/library/caddy:builder /usr/bin/xcaddy /usr/bin/xcaddy
+
+          RUN CGO_ENABLED=1 \\
+              XCADDY_SETCAP=1 \\
+              XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \\
+              CGO_CFLAGS="\$(php-config --includes)" \\
+              CGO_LDFLAGS="\$(php-config --ldflags) \$(php-config --libs)" \\
+              xcaddy build \\
+                  --output /usr/local/bin/frankenphp \\
+                  --with ${GH}/caddy-dns/ionos \\
+                  --with ${GH}/dunglas/frankenphp \\
+                  --with ${GH}/dunglas/frankenphp/caddy \\
+                  --with ${GH}/dunglas/mercure/caddy
+
+          FROM docker.io/dunglas/frankenphp:php8.5
+
+          COPY --from=builder /usr/local/bin/frankenphp /usr/local/bin/frankenphp
+          EOF
+          /usr/bin/podman build -t localhost/frankenphp-ionos:php8.5 /var/srv/caddy/
+
+    # Caddyfile (ensure @cockpit, @jellyfin, and @myapp host lines have their prefixes)
+    - path: /var/srv/caddy/Caddyfile
+      mode: 420 #0644
+      contents:
+        inline: |
+          *.ruddlesdin.com {
+              tls {
+                  dns ionos {env.IONOS_API_TOKEN}
+              }
+
+              @cockpit host cockpitruddlesdin.com
+              handle @cockpit {
+                  reverse_proxy https://10.89.0.1:9090 {
+                      transport http {
+                          tls_insecure_skip_verify
+                      }
+                  }
+              }
+
+              @jellyfin host jellyfin.ruddlesdin.com
+              handle @jellyfin {
+                  reverse_proxy jellyfin:8096
+              }
+
+              @myapp host myapp.ruddlesdin.com
+              handle @myapp {
+                  root * /srv/www/myapp/public
+                  encode zstd gzip
+                  php_server
+              }
+
+              handle {
+                  abort
+              }
+          }
+
+    # Shared Podman network Quadlet (web)
+    - path: /etc/containers/systemd/web.network
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Network]
+          NetworkName=web
+          Subnet=10.89.0.0/24
+          Gateway=10.89.0.1
+
+    # Jellyfin Quadlet
+    - path: /etc/containers/systemd/jellyfin.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Jellyfin Media Server
+          Wants=network-online.target
+          After=network-online.target var-mnt-data.mount web-network.service
+          Requires=var-mnt-data.mount
+
+          [Container]
+          Image=docker.io/jellyfin/jellyfin:latest
+          ContainerName=jellyfin
+          AutoUpdate=registry
+          Network=web.network
+          SecurityLabelDisable=true
+          PublishPort=8096:8096/tcp
+          PublishPort=8920:8920/tcp
+          PublishPort=1900:1900/udp
+          PublishPort=7359:7359/udp
+          Volume=/var/srv/jellyfin/config:/config:Z
+          Volume=/var/srv/jellyfin/cache:/cache:Z
+          Volume=/var/mnt/data/Videos:/media
+
+          [Service]
+          Restart=always
+          TimeoutStartSec=900
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Caddy / FrankenPHP (PHP 8.5) Quadlet
+    - path: /etc/containers/systemd/caddy.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Caddy / FrankenPHP Reverse Proxy and Web Server
+          Wants=network-online.target
+          After=network-online.target build-frankenphp.service web-network.service
+          Requires=build-frankenphp.service
+
+          [Container]
+          Image=localhost/frankenphp-ionos:php8.5
+          Pull=never
+          ContainerName=caddy
+          Network=web.network
+          EnvironmentFile=/var/srv/caddy/caddy.env
+          PublishPort=80:80/tcp
+          PublishPort=443:443/tcp
+          Volume=/var/srv/caddy/Caddyfile:/etc/frankenphp/Caddyfile:Z
+          Volume=/var/srv/caddy/data:/data:Z
+          Volume=/var/srv/caddy/config:/config:Z
+          Volume=/var/srv/www:/srv/www:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+systemd:
+  units:
+    # Build custom FrankenPHP + IONOS image once after base packages reboot
+    - name: build-frankenphp.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Build FrankenPHP PHP 8.5 image with IONOS DNS plugin
+        Wants=network-online.target
+        After=network-online.target rpm-ostree-install-base.service
+        ConditionPathExists=/var/lib/rpm-ostree-install-base.service.stamp
+        ConditionPathExists=!/var/lib/%N.stamp
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/var/srv/caddy/build-frankenphp.sh
+        ExecStart=/bin/touch /var/lib/%N.stamp
+
+        [Install]
+        WantedBy=multi-user.target

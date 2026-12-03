@@ -1,9 +1,10 @@
 param(
-    [string]$TargetFile = $env:ZED_FILE
+    [string]$TargetFile = "ALL",
+    [string]$WorkspaceRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = "Stop"
-$root = $env:ZED_WORKTREE_ROOT
+$root = if ($WorkspaceRoot) { $WorkspaceRoot } else { Split-Path -Parent $PSScriptRoot }
 
 # 1. Load .env from project root if present
 $envFile = Join-Path $root ".env"
@@ -14,13 +15,13 @@ if (Test-Path $envFile) {
     }
 }
 
-$butane = Join-Path $root ".zed\bin\butane.exe"
+$butane = Join-Path $root ".vscode\bin\butane.exe"
 
 function Build-ButaneFile([string]$buPath) {
     $content = Get-Content -Raw -Path $buPath
     $expanded = [regex]::Replace($content, '\$\{([A-Za-z0-9_]+)\}', {
         param($m)
-        $val = [Environment]::GetEnvironmentVariable($m.Groups.Value, 'Process')
+        $val = [Environment]::GetEnvironmentVariable($m.Groups[1].Value, 'Process')
         if ($null -ne $val) { $val } else { $m.Value }
     })
 

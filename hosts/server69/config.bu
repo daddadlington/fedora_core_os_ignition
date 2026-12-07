@@ -9,11 +9,18 @@ ignition:
 
 storage:
   directories:
+    - path: /var/srv/mariadb/data
     - path: /var/srv/jellyfin/config
     - path: /var/srv/jellyfin/cache
     - path: /var/srv/caddy/config
     - path: /var/srv/caddy/data
     - path: /var/srv/www/myapp/public
+    - path: /var/srv/plane/logs
+    - path: /var/srv/plane/pgdata
+    - path: /var/srv/plane/valkey
+    - path: /var/srv/plane/s3
+    - path: /var/srv/forgejo/data
+    - path: /var/srv/forgejo/config
 
   filesystems:
     - path: /var/mnt/data
@@ -58,7 +65,6 @@ storage:
           [WebService]
           Origins = https://cockpit.ruddlesdin.com wss://cockpit.ruddlesdin.com
           ProtocolHeader = X-Forwarded-Proto
-          AllowUnencrypted = true
 
     # IONOS DNS API token for Caddy wildcard SSL
     - path: /var/srv/caddy/caddy.env
@@ -98,7 +104,7 @@ storage:
           EOF
           /usr/bin/podman build -t localhost/frankenphp-ionos:php8.5 /var/srv/caddy/
 
-    # Caddyfile (ensure @cockpit, @jellyfin, and @myapp host lines have their prefixes)
+    # Caddyfile
     - path: /var/srv/caddy/Caddyfile
       mode: 420 #0644
       contents:
@@ -108,7 +114,7 @@ storage:
                   dns ionos {env.IONOS_API_TOKEN}
               }
 
-              @cockpit host cockpitruddlesdin.com
+              @cockpit host cockpit.ruddlesdin.com
               handle @cockpit {
                   reverse_proxy https://10.89.0.1:9090 {
                       transport http {
@@ -129,6 +135,27 @@ storage:
                   php_server
               }
 
+              @plane host plane.ruddlesdin.com
+              handle @plane {
+                  handle /api/* {
+                      reverse_proxy plane-infra:8000
+                  }
+                  handle /auth/* {
+                      reverse_proxy plane-infra:8000
+                  }
+                  handle /uploads/* {
+                      reverse_proxy plane-infra:9000
+                  }
+                  handle {
+                      reverse_proxy plane-infra:3000
+                  }
+              }
+
+              @forgejo host git.ruddlesdin.com
+              handle @forgejo {
+                  reverse_proxy forgejo:3000
+              }
+
               handle {
                   abort
               }
@@ -143,6 +170,64 @@ storage:
           NetworkName=web
           Subnet=10.89.0.0/24
           Gateway=10.89.0.1
+
+    # MariaDB environment configuration
+    - path: /var/srv/mariadb/mariadb.env
+      mode: 384 #0600
+      contents:
+        inline: |
+          MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+          MARIADB_DATABASE=${MARIADB_DATABASE}
+          MARIADB_USER=${MARIADB_USER}
+          MARIADB_PASSWORD=${MARIADB_PASSWORD}
+
+    # MariaDB Quadlet
+    - path: /etc/containers/systemd/mariadb.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=MariaDB Database Server
+          Wants=network-online.target
+          After=network-online.target web-network.service
+
+          [Container]
+          Image=docker.io/library/mariadb:lts
+          ContainerName=mariadb
+          Network=web.network
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/mariadb/mariadb.env
+          Volume=/var/srv/mariadb/data:/var/lib/mysql:Z
+
+          [Service]
+          Restart=always
+          TimeoutStartSec=300
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Adminer Quadlet
+    - path: /etc/containers/systemd/adminer.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Adminer Database Management UI
+          Wants=network-online.target
+          After=network-online.target web-network.service mariadb.service
+
+          [Container]
+          Image=docker.io/library/adminer:latest
+          ContainerName=adminer
+          Network=web.network
+          AutoUpdate=registry
+          Environment=ADMINER_DEFAULT_SERVER=mariadb
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
 
     # Jellyfin Quadlet
     - path: /etc/containers/systemd/jellyfin.container
@@ -206,8 +291,266 @@ storage:
           [Install]
           WantedBy=multi-user.target
 
+    # Plane environment configuration
+    - path: /var/srv/plane/plane.env
+      mode: 384 #0600
+      contents:
+        inline: |
+          WEB_URL=https://plane.ruddlesdin.com
+          CORS_ALLOWED_ORIGINS=https://plane.ruddlesdin.com
+          CSRF_TRUSTED_ORIGINS=https://plane.ruddlesdin.com
+          SECRET_KEY=${PLANE_SECRET_KEY}
+          PGHOST=127.0.0.1
+          DATABASE_URL=postgresql://plane:${PLANE_DB_PASSWORD}@127.0.0.1:5432/plane
+          POSTGRES_USER=plane
+          POSTGRES_PASSWORD=${PLANE_DB_PASSWORD}
+          POSTGRES_DB=plane
+          REDIS_HOST=127.0.0.1
+          REDIS_PORT=6379
+          REDIS_URL=redis://127.0.0.1:6379/
+          CELERY_BROKER_URL=redis://127.0.0.1:6379/0
+          CELERY_RESULT_BACKEND=redis://127.0.0.1:6379/0
+          AWS_ACCESS_KEY_ID=${PLANE_S3_ACCESS_KEY}
+          AWS_SECRET_ACCESS_KEY=${PLANE_S3_SECRET_KEY}
+          RUSTFS_ACCESS_KEY=${PLANE_S3_ACCESS_KEY}
+          RUSTFS_SECRET_KEY=${PLANE_S3_SECRET_KEY}
+          AWS_S3_ENDPOINT_URL=http://127.0.0.1:9000
+          AWS_S3_BUCKET_NAME=plane-uploads
+          PLANE_ADMIN_EMAIL=${PLANE_ADMIN_EMAIL}
+          PLANE_ADMIN_USER=${PLANE_ADMIN_USER}
+          PLANE_ADMIN_PASSWORD=${PLANE_ADMIN_PASSWORD}
+
+    # Forgejo environment configuration
+    - path: /var/srv/forgejo/forgejo.env
+      mode: 384 #0600
+      contents:
+        inline: |
+          USER_UID=1000
+          USER_GID=1000
+          FORGEJO__SERVER__DOMAIN=git.ruddlesdin.com
+          FORGEJO__SERVER__ROOT_URL=https://git.ruddlesdin.com/
+          FORGEJO__SERVER__PROTOCOL=http
+          FORGEJO__SERVER__HTTP_PORT=3000
+
+    # Plane Infra Pod Quadlet
+    - path: /etc/containers/systemd/plane-infra.pod
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane Pod
+          Wants=network-online.target
+          After=network-online.target web-network.service
+
+          [Pod]
+          PodName=plane-infra
+          Network=web.network
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Database (pgvector PG17)
+    - path: /etc/containers/systemd/plane-db.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane PostgreSQL Database
+          After=plane-infra-pod.service
+
+          [Container]
+          Image=docker.io/pgvector/pgvector:pg17
+          ContainerName=plane-db
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/plane/plane.env
+          Volume=/var/srv/plane/pgdata:/var/lib/postgresql/data:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Valkey (Redis-compatible cache & Celery broker)
+    - path: /etc/containers/systemd/plane-valkey.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane Internal Valkey
+          After=plane-infra-pod.service
+
+          [Container]
+          Image=docker.io/valkey/valkey:8-alpine
+          ContainerName=plane-valkey
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          Exec=valkey-server --appendonly yes --dir /data
+          Volume=/var/srv/plane/valkey:/data:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane S3 / RustFS storage
+    - path: /etc/containers/systemd/plane-s3.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane S3 Object Storage
+          After=plane-infra-pod.service
+
+          [Container]
+          Image=docker.io/rustfs/rustfs:latest
+          ContainerName=plane-s3
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/plane/plane.env
+          Volume=/var/srv/plane/s3:/data:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Backend API
+    - path: /etc/containers/systemd/plane-api.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane API
+          After=plane-infra-pod.service plane-db.service plane-valkey.service plane-s3.service
+          Requires=plane-db.service plane-valkey.service plane-s3.service
+
+          [Container]
+          Image=artifacts.plane.so/makeplane/plane-backend:stable
+          ContainerName=plane-api
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/plane/plane.env
+          Exec=./bin/docker-entrypoint-api.sh
+          Volume=/var/srv/plane/logs:/code/plane/logs:Z
+
+          [Service]
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Celery Worker
+    - path: /etc/containers/systemd/plane-worker.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane Celery Worker
+          After=plane-infra-pod.service plane-db.service plane-valkey.service
+          Requires=plane-db.service plane-valkey.service
+
+          [Container]
+          Image=artifacts.plane.so/makeplane/plane-backend:stable
+          ContainerName=plane-worker
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/plane/plane.env
+          Exec=./bin/docker-entrypoint-worker.sh
+          Volume=/var/srv/plane/logs:/code/plane/logs:Z
+
+          [Service]
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Celery Beat
+    - path: /etc/containers/systemd/plane-beat.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane Celery Beat
+          After=plane-infra-pod.service plane-db.service plane-valkey.service
+          Requires=plane-db.service plane-valkey.service
+
+          [Container]
+          Image=artifacts.plane.so/makeplane/plane-backend:stable
+          ContainerName=plane-beat
+          Pod=plane-infra.pod
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/plane/plane.env
+          Exec=./bin/docker-entrypoint-beat.sh
+          Volume=/var/srv/plane/logs:/code/plane/logs:Z
+
+          [Service]
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Plane Frontend Web
+    - path: /etc/containers/systemd/plane-web.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Plane Frontend Web
+          After=plane-infra-pod.service
+
+          [Container]
+          Image=docker.io/makeplane/plane-frontend:latest
+          Pull=never
+          ContainerName=plane-web
+          Pod=plane-infra.pod
+          EnvironmentFile=/var/srv/plane/plane.env
+          Exec=web/server.js
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # Forgejo Quadlet
+    - path: /etc/containers/systemd/forgejo.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Forgejo Git Service
+          Wants=network-online.target
+          After=network-online.target web-network.service
+
+          [Container]
+          Image=codeberg.org/forgejo/forgejo:17
+          ContainerName=forgejo
+          Network=web.network
+          AutoUpdate=registry
+          EnvironmentFile=/var/srv/forgejo/forgejo.env
+          PublishPort=2222:22/tcp
+          Volume=/var/srv/forgejo/data:/data:Z
+          Volume=/var/srv/forgejo/config:/etc/forgejo:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
 systemd:
   units:
+    # Enable Podman automatic container updates
+    - name: podman-auto-update.timer
+      enabled: true
+
     # Build custom FrankenPHP + IONOS image once after base packages reboot
     - name: build-frankenphp.service
       enabled: true
@@ -224,6 +567,26 @@ systemd:
         RemainAfterExit=yes
         ExecStart=/var/srv/caddy/build-frankenphp.sh
         ExecStart=/bin/touch /var/lib/%N.stamp
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # One-shot initialization of Plane instance flag & initial admin user
+    - name: plane-init.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Initialize Plane instance configuration and admin user
+        Wants=network-online.target plane-api.service
+        After=network-online.target plane-api.service
+        ConditionPathExists=!/var/srv/plane/.initialized
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/bin/sh -c 'until /usr/bin/podman exec plane-api python -c "import os, django; os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"plane.settings\"); django.setup(); from plane.license.models import Instance; assert Instance.objects.exists()"; do sleep 3; done'
+        ExecStart=/usr/bin/podman exec plane-api python manage.py shell -c 'from plane.license.models import Instance; from plane.db.models import User; inst = Instance.objects.first(); inst.is_setup_done = True; inst.is_signup_screen_visited = True; inst.save(); u, _ = User.objects.get_or_create(email="${PLANE_ADMIN_EMAIL}", defaults={"username": "${PLANE_ADMIN_USER}", "is_superuser": True, "is_staff": True, "is_active": True}); u.set_password("${PLANE_ADMIN_PASSWORD}"); u.is_superuser = True; u.is_staff = True; u.is_active = True; u.save()'
+        ExecStart=/bin/touch /var/srv/plane/.initialized
 
         [Install]
         WantedBy=multi-user.target

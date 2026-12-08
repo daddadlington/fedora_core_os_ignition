@@ -1,0 +1,51 @@
+{
+  "ignition": {
+    "config": {
+      "merge": [
+        {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/8RWf2/aPhP/v6/CDxrSd1JDEij9sUf8EaClKZQyoIVRqsmJDXFJ7Mx2COmjvvdHJiGwtmunfbtNAhHf+XJ3n/vcHf/bA6BA5pRIwmjhE1BnAApLzEUqKFRKByWjsAfA4766G0IhYrS9GQnMReETuF0fQSZeq+acReGubi2NPYz9wv6uSESIFXLB3VZXoDDAKggeIeRjgQjdsUxjYRydQ+GpWx8OP4wXs1YvHI494oTWAZ19kPHRosxGHLeDYPJwQb3gfjCZSad90ByYvDt7gANBju3j5pFB+Or0ei4urN6JvLKOZ2ehRfqWq5sr8m14cX9QPfeSY8q+2KG5G4UQnhVJj3HygFEbJ88yFsLTMCpXq+YJsCzLalS6D7Bh+pOmbXaHp1Uls+tM9vV6k325hq4dn1uHjVGvzdurUJJ6dXnRCC4WaHyCmlefr8AOGlvUsqfHvc0prZeQjMM53hZsRnz8g4KxJeYxJ1LdljzC30Et1xDrWLq6qhfmooT0dTE1yjJW7Bi4jEpMpcgd5/Ig5Fhs2PWECCzi7rrgCEr4ab9Yrq49FMuG1ekUK81/rE7nY7FsdK961mAwahYrVqrbAvG4E0TAkHpb+fh474nyF7J+INSFkuguozMyLyG9WtWiEEGJhRYTilhckizw3xuE/zpQ4MOD/VHlJp60zozJuIsatGu4wZkxGaGq3TTmNq37buAvJy3/3p6z9siUptvqe6h189DZ0XUoCp2gv0SmiRpB38Pjy3lvUHfsxsUQjQ6IfWa03Urfc2l/hlq+nAysE7thx5f3LL5s2G2ndRNNKn02LpuhQ2+MydreWl3eW+1XK3BQNl6pwPfkEp76oq85zkZZwxQ6PtY2DS9KSvnudLuE0vUUnxBSNsWyYZaPSkbJKJnFckNxrWKZRUNRLv/0spDUCMBUEkURRotlI8GiaFg/i8rTrk2ExMHumKVE/qBrd1Iv3F5TIu+mtImFy0moQql1YII5UCwCIXQXcI4F+IdCyvZBg7mLkMh9MITEFy708UewJBDwMNCYkBzjKR1BKkWNYhkzvtAY9QnFJQn5HMsptWYS8x8p63jGOK5lfVMSmC+Ji6e0wSha75selN7piggpav/Rl5DrPnH0YrckJAzCKZ3S20FqczelwyTENUax8Jic0j4OIEm9n66IrCVYTOnpCrsDCbms6ZHgukOovk0EECok9H2gJUDToO+zWCMUupIsMVBoADcFQ0uxz4+Z+eYYMhRACuQGsO/cKpeSRa4HXkjnyb3UjSt9oGmUaY7P3AXg2GEqvym9tdN479IKYFRPakHkS6KpjZtjvNsDaZOg52Ms36I5GlqGhqZosalM4ZUWffPdKS4lwdwFlv/qTTm06GcCe4v9O32JtzQHMJIsgErs+8mrJAfP43mV9y/cB28A/3JL5BR6w3rDrz/YVnmKIApVN0XS0xY4qUmxwEl2dCbDw5sQ4RvTbHSH/Y527pyfX8Yth48Hn68/04teue58GZwNDue94XVydlQBmuYxIRUPasXzn2+s39MseY5aFL4HEbMQNzMXjLADsjoAZQsJxfzXx+3f5Nh6bacbK/vVs3G59f4OrMtGbw4W4BH1oYN9YHcHQ6vTAd8imJQI23jXY/HK2E0ZsJ6+MXgp3t9Aqs0WicUG5neZcWqbbXERQKptRil2pXpUTQVCxqX4Y0NCrKHGUqh95gOtt43uaxbZV0gTYP7tLhfYJzRaaXl4Whbes7ps/6HtPe79PwAA//9Ya0+TNw8AAA=="
+        }
+      ]
+    },
+    "version": "3.4.0"
+  },
+  "storage": {
+    "files": [
+      {
+        "overwrite": true,
+        "path": "/etc/hostname",
+        "contents": {
+          "compression": "",
+          "source": "data:,server17"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/NetworkManager/system-connections/enp5s0.nmconnection",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/zzMUaqDMBCF4fdZy72pESsWyUrEh6lzigGdhGRa6O4Llsr/dODwTUtSxWIx6UxRAjRfa0P2zgiwFUVhFNVQHrzgX3nH70NTzK9uph22Jgk765M3YpGCWn3wjWtcf3N+aC9t93dOEq3Bu6NxcEfjF+tPTGLl+wahTwAAAP//OSpL8aAAAAA="
+        },
+        "mode": 384
+      },
+      {
+        "path": "/etc/containers/systemd/cockpit.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3SPsW7qQBBF+/kKfgBMi6UteLyGJkKJCIXlYjATM2K968zcjeW/j0hIujTTnJHOuc0xKVr6L96ZjtCcwi53t1GxOMl58SL2oZ3QiRM8JMGU7bbMKWqSFdh6AW3fIPYHo2aXE1iTWEv7gXsJ74Xnleaq+9ZUk9eRIQ76fX3iQcKD07YgH8cLQ4JJrw6b6VDOUf16yIawWW/W9f3Qa45lkFDV1TX73f2ob+lZHGwIHCeenajZJwfH2H4Nk8u/OQwlQpfFxX7aPwMAAP//QwffTBsBAAA="
+        },
+        "mode": 420
+      }
+    ]
+  },
+  "systemd": {
+    "units": [
+      {
+        "enabled": true,
+        "name": "podman-auto-update.timer"
+      }
+    ]
+  }
+}

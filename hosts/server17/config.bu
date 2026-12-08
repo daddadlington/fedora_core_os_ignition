@@ -1,0 +1,65 @@
+variant: fcos
+version: 1.5.0
+
+# Merge base
+ignition:
+  config:
+    merge:
+      - local: common/base.ign
+
+storage:
+  files:
+    # Hostname
+    - path: /etc/hostname
+      mode: 420 #0644
+      overwrite: true
+      contents:
+        inline: server17
+
+    # Network Connection
+    - path: /etc/NetworkManager/system-connections/enp5s0.nmconnection
+      mode: 384 #0600
+      overwrite: true
+      contents:
+        inline: |
+          [connection]
+          id=enp5s0
+          type=ethernet
+          interface-name=enp5s0
+
+          [ipv4]
+          method=manual
+          address1=10.0.69.182/24,10.0.69.1
+          dns=1.1.1.1;8.8.8.8;
+
+          [ipv6]
+          method=disabled
+
+    # Cockpit Web Service Quadlet
+    - path: /etc/containers/systemd/cockpit.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Cockpit Web Service
+          Wants=network-online.target
+          After=network-online.target
+
+          [Container]
+          Image=quay.io/cockpit/ws:latest
+          ContainerName=cockpit
+          AutoUpdate=registry
+          PublishPort=9090:9090
+          Volume=/:/host
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+systemd:
+  units:
+    # Enable Podman automatic container updates
+    - name: podman-auto-update.timer
+      enabled: true

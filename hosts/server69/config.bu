@@ -21,6 +21,12 @@ storage:
     - path: /var/srv/plane/s3
     - path: /var/srv/forgejo/data
     - path: /var/srv/forgejo/config
+    - path: /var/srv/kasm/config
+      user:
+        id: 1000
+      group:
+        id: 1000
+    - path: /var/srv/qbittorrent/config
 
   filesystems:
     - path: /var/mnt/data
@@ -156,6 +162,20 @@ storage:
                   reverse_proxy forgejo:3000
               }
 
+              @kasm host browser.ruddlesdin.com
+              handle @kasm {
+                  reverse_proxy https://kasm-browser:6901 {
+                      transport http {
+                          tls_insecure_skip_verify
+                      }
+                  }
+              }
+
+              @qbittorrent host qbt.ruddlesdin.com
+              handle @qbittorrent {
+                  reverse_proxy qbittorrent:8080
+              }
+
               handle {
                   abort
               }
@@ -284,6 +304,60 @@ storage:
           Volume=/var/srv/caddy/data:/data:Z
           Volume=/var/srv/caddy/config:/config:Z
           Volume=/var/srv/www:/srv/www:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    # KASM Browser
+    - path: /etc/containers/systemd/kasm-browser.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=Kasm Remote Browser (Chromium)
+          Wants=network-online.target
+          After=network-online.target web-network.service
+
+          [Container]
+          Image=docker.io/kasmweb/chromium:1.19.0
+          ContainerName=kasm-browser
+          Network=web.network
+          AutoUpdate=registry
+          Environment=VNC_PW=${KASM_VNC_PW}
+          Volume=/var/srv/kasm/config:/home/kasm-user:Z
+
+          [Service]
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - path: /etc/containers/systemd/qbittorrent.container
+      mode: 420 #0644
+      contents:
+        inline: |
+          [Unit]
+          Description=qBittorrent-nox Torrent Client
+          Wants=network-online.target
+          After=network-online.target var-mnt-data.mount web-network.service
+          Requires=var-mnt-data.mount
+
+          [Container]
+          Image=ghcr.io/qbittorrent/docker-qbittorrent-nox:latest
+          ContainerName=qbittorrent
+          Network=web.network
+          AutoUpdate=registry
+          Environment=PUID=1000
+          Environment=PGID=1000
+          Environment=TZ=Europe/London
+          Environment=WEBUI_PORT=8080
+          PublishPort=6881:6881/tcp
+          PublishPort=6881:6881/udp
+          Volume=/var/srv/qbittorrent/config:/config:Z
+          Volume=/var/mnt/data/torrents:/downloads
 
           [Service]
           Restart=always

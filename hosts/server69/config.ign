@@ -31,24 +31,6 @@
         "path": "/var/srv/www/myapp/public"
       },
       {
-        "path": "/var/srv/plane/logs"
-      },
-      {
-        "path": "/var/srv/plane/pgdata"
-      },
-      {
-        "path": "/var/srv/plane/valkey"
-      },
-      {
-        "path": "/var/srv/plane/s3"
-      },
-      {
-        "path": "/var/srv/forgejo/data"
-      },
-      {
-        "path": "/var/srv/forgejo/config"
-      },
-      {
         "group": {
           "id": 1000
         },
@@ -109,7 +91,7 @@
         "path": "/var/srv/caddy/Caddyfile",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/7yUwY6bMBCG7zyFz5EWHFVaAaf20MOq0qZSe0cGJsEb4vHOGNLsKu9exUACiUJbqdpcMmY+///MGLMIqSnLGrjUJixwJ94DIYRwNffR6VcaFhoNsngH04ZPq+fVj+zL96fs5+rb1+ej546B//tcYLG12okK2Yl+ceXhwUqZsoYLf3EjaIEYMkv46yAq5yynUbSUYZyEMlymiUzkCPflkjJskZzHr5J9P5k2DEVDkPFW26wF0uvDBDwG02ho6QXq+rDWputpWM01dd5xr6sBSGOZPE7Mdgdlbefkwzmbjh15IDqxEBFTG+33+8jnI9vktS7OEJgCSxBv7EqxedP2nLCVzRioBZoUZGtloCvIh3MFdeyloP55pKyOFlfHMh2I3/mgzZpUGkspg9tDOYs1rvp/ao2tUZX8D4LJrODfqny6VRkmvkbawAt2M9/MX5+Bvfei9fmL3WCyVbzrHHLCPQPNuXj4Tzf0BD30YuljIpcfeklfc+0cEoHpvz2v+ezgxvy9zkZMGst4MsCb41Y5kuuJY/A7AAD//ywIA89YBQAA"
+          "source": "data:;base64,H4sIAAAAAAAC/8SVXW/aPBTH7/kUR3pu+lQiL6tUCFeja6d1HWUSu48cfACXxDa2CaUV332K88ZbMqZJGzexfX5Ofv9jCNeOWlMao6aMO1ORwHsHAMDEuhhlH8o1MMGFhnfkqfM4fh5PwuH3x/DH+OnheWe5Xcde/oNutwufxHQpmYGrL0IbGBFO5pggN/9nVct9nBbIIiOKyZGLBReE0xhrvrZSmKLSGEolXrewMEbqgev6ntMPHM/xB4EXeHu4jaUI11IoY/GjYpE7ZFzjdK0w1EsmwxQVm20PwF3ncHQuut+7ILzfO4jv9y5ogN+7pAWecxs4fv/DP2sCRZigSlHBlbZXv3eQn2IdPhu3J7d0W+yj1H2v751aDWnCOKpSrLIhxbrVKSZtPiXfJFTUGyw+CzXHF3G2L7O8VrammrbZ1Ht+o0E3nndG7SvG8XbGOIyQMnLSp5eybOXKWZtbtaNJrQQGfS+4PRX6RhRJMYahlPDwShIZY62TbImUuYsdtonk7J6FEAauwdUqdTebjWvrrlxHMZtWEPLsmwdv2lCYvzFZFeRChvnpNSv7N3CPyfljjnMmpBlgAxQr3WylLcfBzj/+QTwNJyO4U2Kj9495SXSSW0V5qU3Iwr96IWVQt7jZ4Dbw/L//RlrdMWOEQm7qoKvIrtlFm3cVtf4F7fNNkfeYhqbfKyGB8C2s+ZKLDQe9jqhICOO6UiueWD+EREKZ4l67zs8AAAD//w+rkMO1BwAA"
         },
         "mode": 420
       },
@@ -176,94 +158,6 @@
           "source": "data:;base64,H4sIAAAAAAAC/3SS3WobMRCF7+cp/AL7k5tiDLqIE1MMJTWu3UCMKePdyUZEO7MejXbrty+unZCl6Y0kzvkQR6Oz27K3PdxTrNR35oXdce7NRJXYMpbfk83lPLkLntjgEdmiY7JB9DUTDp4pN9SGDG6fjfRzb9KjZi1bVqNh3kpimwx0yK5wHkl7XxGs6Zi8UnT/8gC7O2FDz6R7WLbYkGteKs29FMfDe+iiluqVNPsgnd8xC2gUDd6veMCW3AcIHi5R3ECH/BoLbpPJtqvRyCk1PpqeYMG9V+GW2Nxqu7x3N2VZjtWvn6mbJ7dIKh0V34Rr4ZH5uJhvl79W39cbNy2nJazSIfj4shI192U6vZmdl8Kq7j9Oqjv4KSG15IoetYjaj4ZSCT/7Zva2P43g9jw1NCyudJwVtQwcBOsIsPtx+Zs9rCkaqjkMA57OzpKjYQj7v62gen5ybQrmsxRJ30rxJwAA//9F/+v4YwIAAA=="
         },
         "mode": 420
-      },
-      {
-        "path": "/var/srv/plane/plane.env",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/5yT3Y6bMBCF73mLPkATG2N+IiGtgdkUhQCyiaK9smyM06hskibZ96/I7+5KbVa9ZDjfaI7nzBISueBF/PN43B0m4/GuV5tutH8zpu8OZr0ZtdtXJ624kKwoqiVksuL5NC/FA0LwZ9nwhWi+SghIOTRyBi9x2IYGh2FIKLLUWh9rN/QQJSgyKPBdrTtsfaNoiywJcNAGymrVIoUR8iJNrFNPf1SiibEbjNAIjbCTsYYlTMDJ6m57OK723eF3f51lQrD1I+0pa4LIBiSwLg0I8jvfNV7rReTp1mpCPeKeKaeuRDPlIORCAI8/1WomxLLiWfyo9x3JkksTDlku5CcP52Jd8Sb2SRBdvgdD+86sh3e9DzkIxk4KBfAXmfBqBvxfSnSVchCLopEJS2dQZn+Xs6WQLE1BiGFhMs9iiikOKdEuRir0NFW+MSREpNW0060hJ+Sy4zv5GBsi9Cz+B3kXqK8NRySUWV3lZXO7iA/eI4TQVZks0hk0smRzOO/s+9uu3ypzcOqClSBZNs9LCXOWF7FRxijTrzer43bztHpV6/6U+PfKU4LuF/Hh3y1JJdpb9O0Xdv4EAAD//zs3CT61AwAA"
-        },
-        "mode": 384
-      },
-      {
-        "path": "/var/srv/forgejo/forgejo.env",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/woNdg2KD/V0sTU0MDDgAvPcYTw3/yB3Vy//+Phg16Aw16D4eBd/X0dPP9v0zBK9otKUlJzU4pTMPL3k/FxMpUH+/iHxoUE+thklJQXFVvr6mJr0MXUFBPmH+Dv7Q3RhSnuEhATEB/gHhdgag9wHCAAA//9nbE2avAAAAA=="
-        },
-        "mode": 384
-      },
-      {
-        "path": "/etc/containers/systemd/plane-infra.pod",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/2yOMY6DMBBF+zkFFzA3cLGrbbZBbqIUiMLgTzSKGaPxEJTbR0lIl/r9r/f6k7AN9Ic6Ka/GRXzIUdCEkugcxaoX2F706opkFrQW9QKjn9mg31mzY3QHaSv0xhOI+lDSQKGkLi7w61PiWGaN1L2nfsfYHjei/l+qxZyHVwXS790vWzZ2W4V+Ih4BAAD//7V8vym+AAAA"
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-db.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/2SPQUszQQyG7/kV/QPd5Tt9UJhDtQoFkWqpgsse0p10GJxNxkx2pP9e7EoRvISQhzcvT3fgaD1sqAwas0Vht0vItNhJsaC0f3pYbNDwiIVgfTJSl7/5MvJJcZnFN4W0xoEAulthw8ikPWxHDOS8DO+kTZQ2h0qDiV6XVQ7//sM18Ygj/Xz2R9iJ/13TZPGwnkwO2aORUwqxmJ7hjmtU4ZHY7mMi11bUtmhtL+F5NsQVXiRN418ePBquLtcUj22enctHai/gDaDbz3Y9PFMxVHOYPvFcALotF8OUenhFNvI3ZzdOyeJyKqSNoQYy+AoAAP//7BWlWV8BAAA="
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-valkey.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/0yPO27DMAyGd55CF5C9FgE0pI8hSxG0SArU8EBYjCFEpgSKdqvbF7HTohMH/o/v704ctIdnKoOErCGxO0ZkMgdWEsZozhivVGF/URKXbz8b+CJoc/JNIVnCQADdU2LFwCQ9HCYcyfk0XEmakNplTbif3YPFmAMT/DlecaJ78qaBY/L/q5qcPOxnTafsUckJjaGoVHj5psFtHntDITHWYs7EPnGsplIx1vogpvWoCOcU54lcu6C0RZZ27fgFWyW7T4DufVvVwxsVRVGH8QtrAegOXBRj7OEDWck/VjfNUYOdC0mjKCMp/AQAAP//6AfTyVMBAAA="
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-s3.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/2SPz0rsUAzG93mKeYFpF90VzmLuVWE2OlhGwdJF7EnL0dOkJGmlby86gwhuksXv+8PXnjl5BzdkvabZk3A4ZWTaNdXu4fWNet81LoojwWFw0jB/0X3iQXE/SyyMdE09AbT/hR0Tk3ZwnHCkEKV/Jy2SlLqYD3Z9dUYnc/jR3+NE11yr4CTxd0kxS4TD4nKeIzoFpTGZ6wa3vCYVnoj9LmUK5Ypamq7lt/lyC+IVniQv0x9uVV1GdKxfANrmMqKDRzJH9YD5AzcDaI9sjjl38IzsFP9tYVqyp/1ipIWjjuTwGQAA//9W6PbJRAEAAA=="
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-api.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/5yQsY7bMAyGdz5FXsDSUHQJoCFtUyBLESRIC9TwQEuMK1imXIp267c/JLkcgtx24/9B+n6S9YmjNvCNipc4aszs9gmZVpv9DjZnJXHjJVeRz4LVmIMpJHP0tLrx0D6BGVNPyxMsn+4ADvR3ikLFffA/1F8zK0YmaWA3YEcOReMZvRZzfW1KtgP2dA32JmjR98RhXRTbRPCm+IEDvU6CY4R9Do/7mjEH2EyaT2NAJSfUxaKywJbnKJkHYv0eEzk7o9gis33oNMQzbP+Td8a2kW3IviepiFWWMUfWS6Mpf+BnTtPwzpFyV9bW50CP4DdAfbxdooEDFUVRh+kfLuUej+TdZ4B6x0UxpQZ+ISuFL4sbpqSxmgqJUZSOFF4CAAD//64AIVn/AQAA"
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-worker.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/4yQsc7bMAyEdz5FXsDS1OUHNPxNUyBLESRIA9TwQEuMK1imXIp26rcvGidF0C4d7yN5h2N95qgNfKLiJY4aM7tDQqbNlhLJsrlk6Ung/aokbvw9qSJfBasxB1NI5uhps/LQ/gVmTD0tTwhH+jFFoeL+bx3qbWbFyCQN7AfsyKFovKLXYu4XpmQ7YE93YVeTFn1PHN6KYpsI/lh8wYEewbe10iGH10JmzAHeJ83nMaCSE+piUVlgx3OUzAOxfo6JnJ1RbJHZvsQa4hl2P8k7Y9vINmTfk1TEKsuYI+sj1JTv8DWnafjHJuWuvFmfA72CbwD1af1HA0cqiqIO0w2X8pQn8u4DQL3nophSAxdkpfBxccOUNFZTITGK0pHCrwAAAP//9Xyyk+0BAAA="
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-beat.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/4yQwa7aMBBF9/MV/EDsVTdIXgClEpsKgWilRllM7CG14ozT8SRt/r4CSoXe27zlPbLv0Z36wlEb+EzFSxw1ZnbHhEyrHSWSZbUlVNhclcSNN15FvgpWYw6mkMzR0+rBQ/sGzJh6Wp4QTvRrikLFfew51LvMipFJGjgM2JFD0XhFr8Xcf5iS7YA93YN9lLToe+KwLoptIvhf8RUH+idub4OOObzOMWMOsJk0X8aASk6oi0VlgT3PUTIPxPolJnJ2RrFFZvsiNcQz7P+Qd8a2kW3IviepiFWWMUfWu9KUn/Atp2l4V5JyV9bW50Cv4AdAfX7cooETFUVRh+k3LuUZz+TdJ4D6wEUxpQa+IyuF7eKGKWmspkJiFKUjhb8BAAD//xxcjYTnAQAA"
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/plane-web.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/0yOu24CMRBF+/kKfgC7j+QiD5BoIpQookBbDOsLcvCOV+PBG/4+2oAi6qt7ztl/SbKO3lB7TaOlImGbWbBYaxGDxMUOB3o+GjSM87BMclRejiW6Cm2pB9H+tYhxEmhHm4FPCLH0Z6hLxQ98xt/R3+7HO/cps6EabS85B0GD0j/lnQfcbRMOtC3x0e3GEmklLWmRAWLrlBF8Y/VVm39wOUij1Q/6MOHg51qo+65E+89beUcfqMZqgfPE13nZSDXOuaMdiyG+XMNwyZaWlwp1xnqC0W8AAAD//3EnZjA0AQAA"
-        },
-        "mode": 420
-      },
-      {
-        "path": "/etc/containers/systemd/forgejo.container",
-        "contents": {
-          "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/3SQQWvjQAyF7/oV+QOxWV8WDHPIbpuSSwgtaSHGh7GtTNWOpaCRbfLvC42TQ0kv0uHpvYe+as9kNTxgapVORsJuLRrwQxZPZIsX1JFahDfPlhyjTaKfS+FIjJl5DWiwOhrqfW0xYbOclSzNWVD9FzZPjFrDpvcBXSsdNqghEw358dJ/3eWfv3AzbH2PbhZgewl2EzbZXAKrwWR/6ryhUwyUTM/wyCOpcI9sa4ro8tFrnnT82ZQhj7AbmkjpfSdqriiKoiyK3NoTvEoc+jvezpsvL/Pw61ErfKRQ5mjt7a0DQDXjreEZk3k15+Pkzwmg2nAyH2P9TR67f2fXD9FoOSTUK/ivAAAA///5hlETvAEAAA=="
-        },
-        "mode": 420
       }
     ],
     "filesystems": [
@@ -290,11 +184,6 @@
         "contents": "[Unit]\nDescription=Build FrankenPHP PHP 8.5 image with IONOS DNS plugin\nWants=network-online.target\nAfter=network-online.target rpm-ostree-install-base.service\nConditionPathExists=/var/lib/rpm-ostree-install-base.service.stamp\nConditionPathExists=!/var/lib/%N.stamp\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/var/srv/caddy/build-frankenphp.sh\nExecStart=/bin/touch /var/lib/%N.stamp\n\n[Install]\nWantedBy=multi-user.target\n",
         "enabled": true,
         "name": "build-frankenphp.service"
-      },
-      {
-        "contents": "[Unit]\nDescription=Initialize Plane instance configuration and admin user\nWants=network-online.target plane-api.service\nAfter=network-online.target plane-api.service\nConditionPathExists=!/var/srv/plane/.initialized\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/bin/sh -c 'until /usr/bin/podman exec plane-api python -c \"import os, django; os.environ.setdefault(\\\"DJANGO_SETTINGS_MODULE\\\", \\\"plane.settings\\\"); django.setup(); from plane.license.models import Instance; assert Instance.objects.exists()\"; do sleep 3; done'\nExecStart=/usr/bin/podman exec plane-api python manage.py shell -c 'from plane.license.models import Instance; from plane.db.models import User; inst = Instance.objects.first(); inst.is_setup_done = True; inst.is_signup_screen_visited = True; inst.save(); u, _ = User.objects.get_or_create(email=\"daddadlington@gmail.com\", defaults={\"username\": \"ruddlesdin\", \"is_superuser\": True, \"is_staff\": True, \"is_active\": True}); u.set_password(\"N0rf0!k1\"); u.is_superuser = True; u.is_staff = True; u.is_active = True; u.save()'\nExecStart=/bin/touch /var/srv/plane/.initialized\n\n[Install]\nWantedBy=multi-user.target",
-        "enabled": true,
-        "name": "plane-init.service"
       }
     ]
   }

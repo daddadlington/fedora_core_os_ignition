@@ -11,6 +11,68 @@
     "version": "3.4.0"
   },
   "storage": {
+    "directories": [
+      {
+        "path": "/var/srv/code-server",
+        "mode": 448
+      },
+      {
+        "path": "/var/srv/code-server/config",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/code-server/workspace",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/forgejo",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/forgejo/config",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/forgejo/data",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/forgejo-runner",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/forgejo-runner/data",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/frankenphp",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/frankenphp/config",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/frankenphp/data",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/mariadb",
+        "mode": 448
+      },
+      {
+        "path": "/var/srv/mariadb/config",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/mariadb/data",
+        "mode": 484
+      },
+      {
+        "path": "/var/srv/www",
+        "mode": 484
+      }
+    ],
     "files": [
       {
         "overwrite": true,
@@ -31,10 +93,107 @@
         "mode": 384
       },
       {
+        "overwrite": true,
+        "path": "/var/srv/code-server/code-server.env",
+        "contents": {
+          "compression": "",
+          "source": "data:,PASSWORD%3D%24%7BCODE_SERVER_PASSWORD%7D%0A"
+        },
+        "mode": 384
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/dev.network",
+        "contents": {
+          "compression": "",
+          "source": "data:,%5BNetwork%5D%0ANetworkName%3Ddev%0ASubnet%3D10.89.1.0%2F24%0AGateway%3D10.89.1.1%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/var/srv/mariadb/mariadb.env",
+        "contents": {
+          "compression": "",
+          "source": "data:,MARIADB_ROOT_PASSWORD%3DN0rf0!k1%0AMARIADB_DATABASE%3Dlaravel%0AMARIADB_USER%3Druddlesdin%0AMARIADB_PASSWORD%3DN0rf0!k1%0A"
+        },
+        "mode": 384
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/mariadb.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5SQv27yUAzFdz9Fxu8bSJC6Id0BmlZiKAMprdQog5O4yOL+AV/norx9BYROLJ0snXPkn33qnWdtoKTYCR+VgzdvKIzlKitRscVIWUWSSLJ/JaX/8Ileo/Gk5yCHWfCWPeWKsifNekqzyckjSeKOYPmtJH/Ib+k0sFA0j0yon4NXZE/SwNrhnkwfugNJzqGw3ArKWLjL/X27sBphOWjYHXtUMkJ7jioj/K7YoCMzpWFzQ12w+YSFF59Ygnfk9ZUtmSKhFFHSHXGfOfkEH8EO7kGmR8XFVbXcFm6MJ7v4Aqir208NbCkqihq0ZxwjvLOjMGh10SrqzNN8DlCvfVS0trn2T/1qNG6wyrMhkkx1wk8AAAD//8x+ZmjMAQAA"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/containers/systemd/adminer.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/6SQMW+jQBCF+/kVlHeFsaXrTtqCBCIhxS7AJAVC1hgmaGR215kdsPj3ETFJlS7l7ps3b95XV461gZRCK3xV9s4knWVHEqWoeMZA0R4d9mTJaVTl0Z+Upr/wik6DcaQ3L5eNdwM7ihWlJ406mjarEgeSiVuKLApjd/56Q/KmJL/wF/Q+slAwPwwD1I/eKS4tGsgt9mQ6315IYvbbgc+CMm/xXvP/gEpB4dtxQEtmFeFw37ykxGsKJKP66tqhkhHqOajMkLmJxbuFkUnSfX7IilOaPSXV8/FUZsVLVpi1AUBd3s9soKCgKGpwuOEc4MiW/Kjl8ldSa/7tdgB17oLiMDSfyKl7mI0dB+XNGEhWYvARAAD//xHc3N3GAQAA"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/forgejo.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4RS3Y7aPBC991Nw+X0XOKFb9QfJF9lNoFQ0QflppSJkmWTIuk1sOp5kxdtXWcJKVWF7M5Z9js+c0ZxtYTTtWAiuRH0kbY1YWKzhh50sNU0ywF6XMPkvhP5/9k0ZcsIAPVn8ObWm0QY4KayBWHAgwOvYpIJ+OiLcjYqtQq2q/eXOUvjVaQQnrpAZ2z5YQ0obwB1btaoGUdoK9oA1t1h7h7PlyzmfvWVBR7Y4VopAINTaEZ7Yi0isWhAjmcXnZkNjPjZmm27faPe4sUhi5nOfv/vIZx/ezO98338uHpVHFpleozUtGBJFFqWyWIVi5vv+38jyGrJI0mX0OZFymBNQyjD5Eqzii7PZe45dVTXgKm14advXP6dJkssiXYtHoqObe94tGe91nU95vpGbJM3F3U3Dqhyi4qSM4uB+HYWCsIN/UMNoERTrXAYP+SqJsz+sDtvko99ho+yrbboWhNcr9Bz2LxuuFKn5uX6/SSqtOeh67gGVXq0JBi7bjlnesRQcKSShmid1cizXLdiOsuEtg3KYmrHtyjhSTbN7Dj1U9yfRdg3paecAL5n/HQAA//9ScUx0PQMAAA=="
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/forgejo-runner.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/6xSwW7bMAy98yt83IDZytCbAR2yOsOKDe0QtyvQIBhUmxG0WFRGUW7994Njt8iGDLvsIpECH/neEzd35GQLFcaG3UFcIP0xsMUfIVs2YxqzdSJCzt5U2KtajHVk38K9IYmaUJ4C7/NAnSMsxLBFyQ6h9YaKGJo9StZin891RUTuXYPZbhrxksNyJ8j/rdsafybHGPWZYoDNZSAxjpC3cOWNRd2EFouXJoGtmmPFR+Xl+wtYJgl3h9YIakbrovAAr32ujUc9Y/IJA9fT2JFCMVOA+8B7R7ZyrFVrxMDqGZs/gFlr0AfK8rwJtHM2U9NdDL6Dr0crlmyjzvMUkfUCamwSOxm+mEfsKhfNY4daOCGsqHccyCOJrm4uP6/W3z/d1Lc6kXsulRrVqclcdeIxfAtd8qhVb1hF7tXv/E7olKfxwzsO/4KOmsvpfHitPc+i/Bs72NTTR25hjVEMizbdkxki3DqPIUk9vtXY6IvFAmBzRVFM122PC4vth0H71Ik7ujdvGPwKAAD///uPBU0EAwAA"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/var/srv/forgejo-runner/config.yml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5SSv24bPRDEez7FQr3+3fchBTsXKuMmRpogWPB4Kx3jNXlYLmn77QOe7mwZUJNSP83szPKW08UaAKZKbCHEczIAf1KPt8RIiZGkCc+BycLuCgyAd5PzQd8tHA0AxZqbCuABn04/nvD0+BMfH76f8GjBoVJWpFixOi6Ex7vK7o6yu87GJZ1iNQAaXigVtfDfaADyWHRIrxG/4hAz+SJk4ew4U9uA1I83qkP+gCEqSXVsoWtQaEqiN/TYKLueeNlyC5vSl6hly65VtkPyzyR2v7+MXnYh7b1THWl0De+vWuu8brtud/h/sw5ZbP/qNt75kez8OK5nGiyolLZkK27hYACGIBY2LYnelCQ6xkxSaaWZvJB++YFFeAFjyut/k6S3d/wc7LyGFDPOHZoFUyWRMNBsMD5FdWE5m0j6muR5bTK3xTDVb5/fZZJQA9OlbbGyNM0ZbUKzD0FwckJRG6mOw4A1cXmhbOHX77bt/IK41N62sHMSTzgV5psbmJlQXwJ/xJnZdSfKLA/Wzj3FSH4p9TcAAP//UJtXbzwDAAA="
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/frankenphp.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3yRX2vbMBTF3++n8BeI7A46PIMeupaxvhTT0hVi/HBjXTsisuRdXdv424/MSTZoyIP+wO/qnINO9e6t1PBEsWE7iA1e/2D0B/LlzzI5rlzdJ080JR+0S96IJ2L4QC9Re5I58GETvLOelCB3JPDQCvF1lhiaNieiIvFkG4JX+j1apqivQagegxe0nriG5x470iY0B2JlQ2pG3zmMabvmHfZDMeyHXN3DwyjhfTAopJk6G4UXuAi9YE/63xt4WT2P/urkD+W4czbuy8Ci7zKVqa/f1F3+pcizPCvyLJVmgF/BjT3pdEJOI0//xUgf0ZiltY6KlKS5Tra3BAwKFut+c64JvrVdcT4/z87zXFwuW4Dqbf3ZGl4pCrJodDMuEaB69lHQufpvu2S+L7ofndjNGInP5f4JAAD//zf6a54uAgAA"
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/var/srv/frankenphp/Caddyfile",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/3SQsU7DMBCGZ/spfpUNKU0KQ6tOlZCY2GCP3PhCojq2ZTspbdR3R7HTQpHI5Pz23ffdjZyJPpiyCcF6mLrmTMiu1fF44Xy7KTByRroyknD2QeLz3FrO2QOyLMMHdVaJQKiNw5twYiCF1TOEtX56wNlOpbSU1Bk0xgfMSTYlS9dLqcjLVi8r03HWCC0V4b5s5Iw5YwIekXs35MfjMf/dJbf9XrUVZ8w2tvTkBnKcXW6aL5P9e4xnq2me1Tr5pPO/JvPT6EADOU+ldebrFOuyBNtuik0RicAubpDctf3t9y8BuCJ+KkaO+N2T5vtEAdJgr0KpvagOcfe97kSoGpKR6W/2ydpboyUWyXW1Ru2EPpC2jYUjIU8LPBVR/8K/AwAA//+S7E6aEgIAAA=="
+        },
+        "mode": 420
+      },
+      {
+        "overwrite": true,
+        "path": "/etc/containers/systemd/code-server.container",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5SST2vcMBDF7/MpDD37TwktwaBD2k1hD5tDtmkgiw+qNHGHlUbb0diJv31x1gQfEkrQRcybp/cbNIc7Ju1gg9kJnZQSG5c8lhllRCm2m2u4t6zZMOpTkmOZOBBjpVZ61MLjWC5KNVvIIVw9KsoH+m/x70CC2bwlwuF7YrXEKB1so+3R+OSOKBWleiYVl2K9Qm6DVcwKV4Omu5O3ikawp6wywetTNzbiek64OcfOCNWCAPdJjsT9hsTUf1LEc1w9a/lkHcL1MzpTlr+JfWm9l6KpXk572Vw2xTseHkkSR2T9QQFNPVqps4zrEdb3CnmET8WvFIb4bjc/Ut+u86ql9vAf6ytX+yZt+wBw2J9/ooNbzGpFjQ1PdsrwkyKmQfdzbY/OXDQN7DAmmXb22Xz+cvF1B3DYclYbQveyRei/TSYOQakcMsqyFPAvAAD//2hfDXOEAgAA"
+        },
+        "mode": 420
+      },
+      {
         "path": "/etc/containers/systemd/cockpit.container",
         "contents": {
           "compression": "gzip",
-          "source": "data:;base64,H4sIAAAAAAAC/3SPsW7qQBBF+/kKfgBMi6UteLyGJkKJCIXlYjATM2K968zcjeW/j0hIujTTnJHOuc0xKVr6L96ZjtCcwi53t1GxOMl58SL2oZ3QiRM8JMGU7bbMKWqSFdh6AW3fIPYHo2aXE1iTWEv7gXsJ74Xnleaq+9ZUk9eRIQ76fX3iQcKD07YgH8cLQ4JJrw6b6VDOUf16yIawWW/W9f3Qa45lkFDV1TX73f2ob+lZHGwIHCeenajZJwfH2H4Nk8u/OQwlQpfFxX7aPwMAAP//QwffTBsBAAA="
+          "source": "data:;base64,H4sIAAAAAAAC/3SPsU7DUAxFd39FfyDNXukNpSxdEAKVDlEGk1yC1ZfnYDuN8vcIKGzM50rn3OZUJFq6h3cmU4iWdNDuMklsznjdPMOu0oHOXMJTQSxql0pLloJtsA0I2r8F7B9GzUFLsBRYS8eRB6SPmdetaN39aOrFd5kDHvQ3feAR6cZpP4eepp4DyTCIh630qP3IZW+Dp6qaTK6SMaCnF83ziFTv6nf1L/utv6UneLBF4rzw6kTNsXhwzu33NfR3axrnHFLNDvut/wwAAP//kZQtfx0BAAA="
         },
         "mode": 420
       }
@@ -42,6 +201,16 @@
   },
   "systemd": {
     "units": [
+      {
+        "contents": "[Unit]\nDescription=Create /var/swapfile\nAfter=local-fs.target\nRequiresMountsFor=/var\nBefore=var-swapfile.swap\nConditionPathExists=!/var/swapfile\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/usr/bin/fallocate -l 4G /var/swapfile\nExecStart=/usr/bin/chmod 600 /var/swapfile\nExecStart=/usr/sbin/mkswap /var/swapfile\nExecStart=/usr/sbin/restorecon -v /var/swapfile\n\n[Install]\nWantedBy=var-swapfile.swap\n",
+        "enabled": true,
+        "name": "create-swapfile.service"
+      },
+      {
+        "contents": "[Unit]\nDescription=Swap File on /var/swapfile\nRequires=create-swapfile.service\nAfter=create-swapfile.service\nBefore=swap.target\n\n[Swap]\nWhat=/var/swapfile\n\n[Install]\nWantedBy=swap.target\n",
+        "enabled": true,
+        "name": "var-swapfile.swap"
+      },
       {
         "enabled": true,
         "name": "podman-auto-update.timer"
